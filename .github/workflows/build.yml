@@ -1,0 +1,37 @@
+name: Build Pulsar Client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Extract source
+        run: |
+          unzip -q PulsarClient-0.1.0-source.zip -d pulsar-src
+          chmod +x pulsar-src/gradlew
+
+      - name: Compile
+        working-directory: pulsar-src
+        run: ./gradlew --no-daemon build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: PulsarClient-JAR
+          path: pulsar-src/build/libs/*.jar
